@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Граф из точек: подписи отдельным слоем</title>
+<style>
+  :root { --bg:#f4f4f2; --ink:#1b1b1a; --muted:#6b6b66; --line:#dcdcd6; --accent:#2f5bea; --stage:#16161a; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:15px/1.4 -apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; background:var(--bg); color:var(--ink); }
+  header { padding:20px 28px 0; }
+  h1 { font-size:18px; font-weight:600; margin:0 0 14px; }
+  nav { display:flex; gap:4px; flex-wrap:wrap; border-bottom:1px solid var(--line); }
+  nav button { font:inherit; border:0; background:none; padding:10px 14px; cursor:pointer; color:var(--muted); border-bottom:2px solid transparent; margin-bottom:-1px; }
+  nav button:hover { color:var(--ink); }
+  nav button[aria-selected="true"] { color:var(--ink); border-bottom-color:var(--accent); font-weight:600; }
+  main { padding:20px 28px 40px; max-width:1500px; }
+  .title { display:flex; align-items:baseline; gap:10px; flex-wrap:wrap; margin-bottom:14px; }
+  .title h2 { font-size:22px; margin:0; }
+  .title .sec { color:var(--muted); font-size:15px; }
+  .title a { color:var(--accent); text-decoration:none; font-size:13px; }
+  .title a:hover { text-decoration:underline; }
+  .stage { position:relative; background:var(--stage); border-radius:10px; min-height:360px; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+  .stage img { display:block; max-width:100%; max-height:74vh; object-fit:contain; }
+  .stage .err { color:#ddd; padding:40px; text-align:center; font-size:14px; }
+  .stage .err a { color:#9db4ff; }
+  .arrow { position:absolute; top:50%; transform:translateY(-50%); width:44px; height:44px; border-radius:50%; border:0; background:rgba(255,255,255,.88); font-size:20px; cursor:pointer; box-shadow:0 1px 4px rgba(0,0,0,.3); }
+  .arrow:hover { background:#fff; }
+  .arrow.prev { left:12px; } .arrow.next { right:12px; }
+  .arrow[disabled] { opacity:.3; cursor:default; }
+  .thumbs { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; align-items:center; }
+  .thumbs button { width:96px; height:60px; padding:0; border:2px solid transparent; border-radius:6px; overflow:hidden; background:var(--stage); cursor:pointer; opacity:.65; }
+  .thumbs button[aria-current="true"] { border-color:var(--accent); opacity:1; }
+  .thumbs img { width:100%; height:100%; object-fit:cover; display:block; }
+  .count { color:var(--muted); font-size:13px; margin-left:auto; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Граф из точек: подписи отдельным слоем</h1>
+  <nav id="tabs" role="tablist"></nav>
+</header>
+<main>
+  <div class="title"><h2 id="pname"></h2><span class="sec" id="psec"></span><a id="plink" target="_blank" rel="noopener noreferrer">источник ↗</a></div>
+  <div class="stage" id="stage">
+    <button class="arrow prev" id="prev" aria-label="Назад">←</button>
+    <div id="slot"></div>
+    <button class="arrow next" id="next" aria-label="Вперёд">→</button>
+  </div>
+  <div class="thumbs" id="thumbs"></div>
+</main>
+
+<script>
+var PRODUCTS = [{"id": "obsidian", "name": "Obsidian", "section": "Help → Plugins → Graph view", "link": "https://help.obsidian.md/Plugins/Graph+view", "imgs": ["https://publish-01.obsidian.md/access/f786db9fac45774fa4f0d8112e232d67/Attachments/obsidian-graph-view.png"]}, {"id": "neo4j", "name": "Neo4j Bloom", "section": "User guide → Visual tour → Scene interactions, Card list", "link": "https://neo4j.com/docs/bloom-user-guide/current/bloom-visual-tour/bloom-scene-interactions/", "imgs": ["https://neo4j.com/docs/bloom-user-guide/current/_images/hover.png", "https://neo4j.com/docs/bloom-user-guide/current/_images/context-double.png", "https://neo4j.com/docs/bloom-user-guide/current/_images/expand-nodes.png", "https://neo4j.com/docs/bloom-user-guide/current/_images/advanced-expansion.png", "https://neo4j.com/docs/bloom-user-guide/current/_images/card-list.png", "https://neo4j.com/docs/bloom-user-guide/current/_images/node-inspector.png"]}, {"id": "fr24", "name": "Flightradar24", "section": "Blog → New Flightradar24.com label options", "link": "https://www.flightradar24.com/blog/inside-flightradar24/new-flightradar24-com-label-options/", "imgs": ["https://www.flightradar24.com/blog/wp-content/uploads/2024/02/Airline-Labels-Flightradar24-dot-com.jpg", "https://www.flightradar24.com/blog/wp-content/uploads/2024/03/Airline-Logo-Labels.jpg", "https://www.flightradar24.com/blog/wp-content/uploads/2024/03/Registration-Flags-1.jpg", "https://www.flightradar24.com/blog/wp-content/uploads/2024/03/Airport-Pins-and-Labels.jpg"]}];
+
+var cur = 0, idx = 0;
+var $ = function(id){ return document.getElementById(id); };
+
+function mkImg(src, cls){
+  var i = new Image();
+  i.referrerPolicy = 'no-referrer';
+  i.alt = '';
+  i.src = src;
+  return i;
+}
+
+function renderTabs(){
+  var nav = $('tabs'); nav.innerHTML = '';
+  PRODUCTS.forEach(function(p, n){
+    var b = document.createElement('button');
+    b.textContent = p.name; b.setAttribute('role','tab');
+    b.setAttribute('aria-selected', n === cur);
+    b.onclick = function(){ go('#' + p.id); };
+    nav.appendChild(b);
+  });
+}
+
+function renderStage(){
+  var p = PRODUCTS[cur];
+  $('pname').textContent = p.name;
+  $('psec').textContent = p.section;
+  $('plink').href = p.link;
+  var slot = $('slot'); slot.innerHTML = '';
+  var im = mkImg(p.imgs[idx]);
+  im.onerror = function(){
+    slot.innerHTML = '';
+    var d = document.createElement('div'); d.className = 'err';
+    d.innerHTML = 'Картинка не загрузилась. Откройте её по ссылке: <a target="_blank" rel="noopener noreferrer" href="' + p.imgs[idx] + '">изображение ↗</a>';
+    slot.appendChild(d);
+  };
+  slot.appendChild(im);
+  $('prev').disabled = idx === 0;
+  $('next').disabled = idx === p.imgs.length - 1;
+  var t = $('thumbs'); t.innerHTML = '';
+  p.imgs.forEach(function(src, n){
+    var b = document.createElement('button');
+    b.setAttribute('aria-current', n === idx);
+    b.setAttribute('aria-label', 'Кадр ' + (n+1));
+    b.appendChild(mkImg(src));
+    b.onclick = function(){ idx = n; renderStage(); };
+    t.appendChild(b);
+  });
+  var c = document.createElement('span'); c.className = 'count'; c.textContent = (idx+1) + ' / ' + p.imgs.length;
+  t.appendChild(c);
+}
+
+function go(hash){
+  if (location.hash !== hash) location.hash = hash; else route();
+}
+function route(){
+  var h = location.hash.replace('#','');
+  var n = PRODUCTS.findIndex(function(p){ return p.id === h; });
+  cur = n < 0 ? 0 : n; idx = 0;
+  renderTabs(); renderStage();
+}
+$('prev').onclick = function(){ if (idx > 0){ idx--; renderStage(); } };
+$('next').onclick = function(){ if (idx < PRODUCTS[cur].imgs.length - 1){ idx++; renderStage(); } };
+document.addEventListener('keydown', function(e){
+  if (e.key === 'ArrowLeft') $('prev').click();
+  if (e.key === 'ArrowRight') $('next').click();
+});
+window.addEventListener('hashchange', route);
+route();
+</script>
+</body>
+</html>
