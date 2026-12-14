@@ -7749,7 +7749,7 @@ module.exports = browser_default;
       routeCurrentPoints.clear();
       for (const entry of entries) {
         if (entry.exit) entry.path.remove();
-        else { entry.path.setAttribute('d', elbowPath(entry.to)); entry.path.style.opacity = ''; }
+        else { entry.path.setAttribute('d', elbowPath(entry.final)); entry.path.style.opacity = ''; }
       }
       return;
     }
