@@ -10,7 +10,7 @@
     html,body{height:100%;margin:0;overflow:hidden}
     button{font:inherit;cursor:pointer}
     .app{height:100%;min-width:760px;display:grid;grid-template-rows:36px 59px 35px minmax(0,1fr);background:#fff}
-    .prototype-mode-bar{display:flex;align-items:center;gap:12px;padding:0 16px;background:#202632;color:#c7cdd7;font-size:11px;white-space:nowrap}
+    .prototype-mode-bar{display:flex;align-items:center;gap:12px;padding:0 16px;min-width:0;overflow-x:auto;scrollbar-width:none;background:#202632;color:#c7cdd7;font-size:11px;white-space:nowrap}
     .prototype-mode-bar strong{font-size:11px;font-weight:600;color:#f1f3f6}
     .mode-switch{display:flex;gap:3px;padding:2px;border:1px solid #48505f;border-radius:6px;background:#151b25}
     .mode-switch button{height:25px;padding:0 11px;border:0;border-radius:4px;background:transparent;color:#c7cdd7;font-size:11px}
@@ -92,7 +92,7 @@
 </head>
 <body>
   <div class="app">
-    <div class="prototype-mode-bar" aria-label="Режим отображения прототипа"><strong>Размер графа</strong><div class="mode-switch" role="group" aria-label="Размер графа"><button type="button" data-graph-size="small" aria-pressed="true">Маленький граф</button><button type="button" data-graph-size="large" aria-pressed="false">Большой граф</button></div><strong>Вариант графа</strong><div class="mode-switch" role="group" aria-label="Варианты отображения графа"><button type="button" data-route-mode="reference" aria-pressed="true">Серый вариант</button><button type="button" data-route-mode="separate" aria-pressed="false">Раздельные стрелки</button><button type="button" data-route-mode="blue" aria-pressed="false">Голубой вариант</button></div></div>
+    <div class="prototype-mode-bar" aria-label="Режим отображения прототипа"><strong>Размер графа</strong><div class="mode-switch" role="group" aria-label="Размер графа"><button type="button" data-graph-size="small" aria-pressed="true">Маленький граф</button><button type="button" data-graph-size="large" aria-pressed="false">Большой граф</button></div><strong>Вариант графа</strong><div class="mode-switch" role="group" aria-label="Варианты отображения графа"><button type="button" data-route-mode="reference" aria-pressed="true">Серый вариант</button><button type="button" data-route-mode="separate" aria-pressed="false">Раздельные стрелки</button><button type="button" data-route-mode="blue" aria-pressed="false">Голубой вариант</button></div><strong>Метрики</strong><div class="mode-switch" role="group" aria-label="Отображение метрик"><button type="button" data-metrics="on" aria-pressed="true">Включены</button><button type="button" data-metrics="off" aria-pressed="false">Выключены</button></div></div>
     <header class="topbar">
       <span class="dashboard-name">Мультипроцессный граф тест</span>
       <button class="top-icon star" aria-label="В избранное">★</button>
@@ -134,7 +134,8 @@
 .dynamic-edges{z-index:1}
 .dynamic-edges path,.inner-edges path{fill:none;stroke:#5485d2;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
 .dynamic-nodes{position:absolute;inset:0;z-index:2;pointer-events:none}
-.dynamic-node{position:absolute;box-sizing:border-box;pointer-events:none}
+.dynamic-node{position:absolute;box-sizing:border-box;pointer-events:none;transition:left 470ms cubic-bezier(.215,.61,.355,1),top 470ms cubic-bezier(.215,.61,.355,1),width 470ms cubic-bezier(.215,.61,.355,1),height 470ms cubic-bezier(.215,.61,.355,1)}
+@media(prefers-reduced-motion:reduce){.dynamic-node{transition:none}}
 .dynamic-node button{pointer-events:auto}
 .process-dot,.operation-dot{position:absolute;display:block;box-sizing:border-box;border:1.5px solid #5485d2;border-radius:50%;background:#fff;z-index:3}
 .process-dot{width:20px;height:20px;left:2px;top:12px;border-width:2px}
@@ -145,28 +146,35 @@
 .operation-dot{width:16px;height:16px;left:4px;top:26px;background:#fff}
 .operation-dot:after{content:"";position:absolute;left:50%;top:50%;width:8px;height:8px;transform:translate(-50%,-50%);border-radius:50%;background:#5485d2}
 .operation-closed:before,.operation-open:before,.inner-event-node:before{content:"";position:absolute;height:1px;background:#d9d9d9;pointer-events:none}
-.operation-closed:before{left:20px;top:33px;width:12px}
+.operation-closed:before{left:20px;top:33px;width:4px}
 .operation-open:before{display:none}
-.inner-event-node:before{left:9px;top:33px;width:20px}
-.dynamic-card{position:absolute;box-sizing:border-box;left:32px;top:0;height:68px;padding:12px 12px;border:1px solid #d9d9d9;border-radius:11px;background:#fff;box-shadow:0 2px 6px rgba(31,45,68,.055);display:flex;align-items:center;justify-content:space-between;gap:8px;color:#252b32}
+.inner-event-node:before{left:9px;top:33px;width:12px}
+.dynamic-card{position:absolute;box-sizing:border-box;left:24px;top:0;height:68px;padding:12px 12px;border:1px solid #d9d9d9;border-radius:11px;background:#fff;box-shadow:0 2px 6px rgba(31,45,68,.055);display:flex;align-items:center;justify-content:space-between;gap:8px;color:#252b32}
+.metrics-hidden .dynamic-card{height:48px}
+.metrics-hidden .operation-dot{top:16px}
+.metrics-hidden .operation-closed:before,.metrics-hidden .inner-event-node:before{top:23px}
+.metrics-hidden .event-dot{top:19px}
+.metrics-hidden .process-label small{display:none}
 .dynamic-card.open-header{border-color:transparent;background:transparent;box-shadow:none}
 .dynamic-card.stacked{box-shadow:4px 4px 0 0 #fff,4px 4px 0 1px #d9d9d9,8px 8px 0 0 #fff,8px 8px 0 1px #d9d9d9}
 .dynamic-card-text{min-width:0;display:flex;flex-direction:column;gap:5px;white-space:nowrap}
+.operation-open .expanded-header .dynamic-card-text{transform:translateY(-15.5px)}
+.metrics-hidden .operation-open .expanded-header .dynamic-card-text{transform:translateY(-15px)}
 .dynamic-card-title{font-size:14px;line-height:18px;font-weight:400;white-space:nowrap}
 .dynamic-card-metrics{font-size:11px;line-height:14px;color:#90959d;white-space:pre}
 .dynamic-operation-button{flex:none;display:grid;place-items:center;box-sizing:border-box;width:32px;height:32px;padding:0;border:1px solid transparent;border-radius:5px;background:transparent;color:rgba(0,0,0,.45);cursor:pointer}
 .dynamic-operation-button:hover{background:transparent;color:rgba(0,0,0,.3)}
 .dynamic-operation-button:focus-visible{outline:2px solid #5485d2;outline-offset:2px}
 .dynamic-operation-button svg{width:17px;height:17px}
-.operation-open{border:0;background:transparent}
-.operation-open:after{content:"";position:absolute;box-sizing:border-box;left:0;right:0;top:-17.5px;bottom:0;border:2px solid #d9d9d9;border-radius:12px;pointer-events:none}
+.operation-open{border:0;background:transparent;isolation:isolate}
+.operation-open:after{content:"";position:absolute;box-sizing:border-box;left:0;right:0;top:-24px;bottom:0;border:2px solid #d9d9d9;border-radius:12px;pointer-events:none;z-index:-1}
 .operation-open>.expanded-header{top:0}
-.operation-open>.close-operation{position:absolute;right:12px;top:-5.5px}
+.operation-open>.close-operation{position:absolute;right:12px;top:-12px}
 .inner-edges{z-index:0}
 .inner-event-node{position:absolute;box-sizing:border-box;pointer-events:none}
 .event-dot{position:absolute;display:block;width:10px;height:10px;left:4px;top:29px;overflow:visible;z-index:3}
 .event-dot path{fill:#5485d2}
-.inner-event-node>.event-card{left:29px;top:0}
+.inner-event-node>.event-card{left:21px;top:0}
 .blue-variant .dynamic-card,.blue-variant .dynamic-operation-button{border-radius:4px}
 .blue-variant .operation-closed>.dynamic-card{background:#fff}
 .blue-variant .dynamic-card.open-header{background:transparent}
@@ -7102,23 +7110,26 @@ module.exports = browser_default;
     ['returns', 'closure'], ['returns', 'compensation'], ['compensation', 'finish'],
     ['closure', 'finish']
   ];
-  const largeEventPath = largeOperations.flatMap(operation => operation.events.map(event => ({
-    id: `path-${operation.id}-${event.id}`, event
-  })));
+  const largeMainOperationIds = [
+    'intake', 'verification', 'large-payment', 'procurement',
+    'assembly', 'handoff', 'large-delivery', 'closure'
+  ];
+  const largeEventPath = largeMainOperationIds.flatMap(operationId => {
+    const operation = largeOperationById.get(operationId);
+    const path = [], visited = new Set();
+    let eventId = operation.entry;
+    while (eventId && !visited.has(eventId)) {
+      visited.add(eventId);
+      path.push({ id: `path-${operationId}-${eventId}`,
+        event: operation.events.find(event => event.id === eventId) });
+      eventId = operation.edges.find(([source]) => source === eventId)?.[1];
+    }
+    return path;
+  });
   const largeEventEdges = [
-    ...largeOperations.flatMap(operation => operation.edges.map(([source, target]) =>
-      [`path-${operation.id}-${source}`, `path-${operation.id}-${target}`])),
-    ...largeGraphEdges.flatMap(([source, target]) => {
-      const sourceEvents = source === 'start' ? ['start'] : (() => {
-        const operation = largeOperationById.get(source);
-        const outgoing = new Set(operation.edges.map(([eventId]) => eventId));
-        return operation.events.filter(event => !outgoing.has(event.id))
-          .map(event => `path-${source}-${event.id}`);
-      })();
-      const targetEvent = target === 'finish' ? 'finish'
-        : `path-${target}-${largeOperationById.get(target).entry}`;
-      return sourceEvents.map(eventId => [eventId, targetEvent]);
-    })
+    ['start', largeEventPath[0].id],
+    ...largeEventPath.slice(1).map((event, index) => [largeEventPath[index].id, event.id]),
+    [largeEventPath.at(-1).id, 'finish']
   ];
   const largePathEventById = new Map(largeEventPath.map(item => [item.id, item.event]));
   const expandedBySize = { small: new Set(), large: new Set() };
@@ -7130,9 +7141,14 @@ module.exports = browser_default;
   const activeOperationById = () => graphSize === 'large' ? largeOperationById : operationById;
   const activeEventPath = () => graphSize === 'large' ? largeEventPath : eventPath;
   const activePathEventById = () => graphSize === 'large' ? largePathEventById : pathEventById;
+  let metricsVisible = true;
+  const cardHeight = () => metricsVisible ? 68 : 48;
+  const cardCenter = () => cardHeight() / 2;
+  const innerOffset = () => cardHeight() + 16;
   let routeMode = 'reference';
   let scale = .75, panX = 300, panY = 52, drag = null;
-  let layoutResult = null, revision = 0, cameraFrame = 0;
+  let layoutResult = null, revision = 0, cameraFrame = 0, routeFrame = 0;
+  const routeCurrentPoints = new Map();
   const nodeElements = new Map();
   world.replaceChildren();
   const edgeLayer = document.createElementNS(svgNS, 'svg');
@@ -7191,7 +7207,7 @@ module.exports = browser_default;
             const port = {
               id: portId, width: 1, height: 1,
               x: anchorX + offset - .5,
-              y: direction === 'in' ? -1 : specification.height
+            y: direction === 'in' ? (specification.entryOffset || 0) - 1 : specification.height
             };
             ports.push(port);
             portsById.set(portId, { specification, direction, anchorX, offset });
@@ -7239,7 +7255,8 @@ module.exports = browser_default;
     for (const section of edge.sections || []) {
       points.push(section.startPoint, ...(section.bendPoints || []), section.endPoint);
     }
-    points.push({ x: targetX, y: targetSpec.enterAtTop ? target.y : target.y + targetSpec.circleY - targetRadius });
+    points.push({ x: targetX, y: targetSpec.enterAtTop
+      ? target.y + (targetSpec.entryOffset || 0) : target.y + targetSpec.circleY - targetRadius });
     return points;
   }
   function centerRoutesInGaps(layout) {
@@ -7303,8 +7320,8 @@ module.exports = browser_default;
   }
   async function layoutInner(operation) {
     const specifications = operation.events.map(event => ({
-      id: event.id, width: cardWidth(event.label, false) + 29, height: 68,
-      circleX: 9, circleY: 34, radius: 5
+      id: event.id, width: cardWidth(event.label, false) + 29, height: cardHeight(),
+      circleX: 9, circleY: cardCenter(), radius: 5
     }));
     const { graph, portsById } = createElkGraph(`inside-${operation.id}`, specifications, operation.edges, { horizontal: 36, vertical: 38 });
     const result = await elk.layout(graph);
@@ -7321,8 +7338,8 @@ module.exports = browser_default;
     const headerWidth = cardWidth(operation.label, false);
     return {
       result, eventMap, portsById,
-      width: Math.max(headerWidth + 64, result.width + 39),
-      height: 84 + result.height + 30
+      width: Math.max(headerWidth + 48, result.width + 7),
+      height: innerOffset() + result.height + 12
     };
   }
   async function calculateLargeLayout() {
@@ -7334,9 +7351,9 @@ module.exports = browser_default;
       ...largeOperations.map(operation => {
         const detail = inner.get(operation.id);
         return { id: operation.id,
-          width: detail ? detail.width : cardWidth(operation.label, true) + 32,
-          height: detail ? detail.height + 18 : 68,
-          circleX: 12, circleY: detail ? 50 : 34, radius: 8,
+          width: detail ? detail.width : cardWidth(operation.label, true) + 24,
+          height: (detail ? detail.height : cardHeight()) + 24,
+          circleX: 12, circleY: cardCenter() + 24, radius: 8, entryOffset: detail ? 24 : 0,
           enterAtTop: Boolean(detail), exitAtBottom: Boolean(detail) };
       }),
       { id: 'finish', width: 211, height: 44, circleX: 12, circleY: 22, radius: 10 }
@@ -7353,8 +7370,8 @@ module.exports = browser_default;
     const specifications = [
       { id: 'start', width: 211, height: 44, circleX: 12, circleY: 22, radius: 10 },
       ...largeEventPath.map(({ id, event }) => ({
-        id, width: cardWidth(event.label, false) + 32, height: 68,
-        circleX: 12, circleY: 34, radius: 5
+        id, width: cardWidth(event.label, false) + 32, height: cardHeight(),
+        circleX: 12, circleY: cardCenter(), radius: 5
       })),
       { id: 'finish', width: 211, height: 44, circleX: 12, circleY: 22, radius: 10 }
     ];
@@ -7370,17 +7387,17 @@ module.exports = browser_default;
     if (graphView === 'events') {
       if (graphSize === 'large') return calculateLargeEventLayout();
       const eventNodes = activeEventPath().map(({ id, event }, index) => ({
-        id, x: 12, y: 96 + index * 108,
-        width: cardWidth(event.label, false) + 32, height: 68
+        id, x: 12, y: 96 + index * (cardHeight() + 40),
+        width: cardWidth(event.label, false) + 32, height: cardHeight()
       }));
       const start = { id: 'start', x: 12, y: 12, width: 211, height: 44 };
-      const finish = { id: 'finish', x: 12, y: eventNodes.at(-1).y + 108, width: 211, height: 44 };
+      const finish = { id: 'finish', x: 12, y: eventNodes.at(-1).y + cardHeight() + 40, width: 211, height: 44 };
       const nodes = [start, ...eventNodes, finish];
       const edges = nodes.slice(1).map((target, index) => {
         const source = nodes[index], x = source.x + 12;
         return { id: `event-path-edge-${index}`, sourceNode: source.id, targetNode: target.id,
-          routePoints: [{ x, y: source.y + (source.id === 'start' ? 32 : 39) },
-            { x, y: target.y + (target.id === 'finish' ? 12 : 29) }] };
+          routePoints: [{ x, y: source.y + (source.id === 'start' ? 32 : cardCenter() + 5) },
+            { x, y: target.y + (target.id === 'finish' ? 12 : cardCenter() - 5) }] };
       });
       const result = {
         width: Math.max(...nodes.map(node => node.x + node.width)) + 12,
@@ -7400,9 +7417,9 @@ module.exports = browser_default;
         const detail = inner.get(operation.id);
         return {
           id: operation.id,
-          width: detail ? detail.width : cardWidth(operation.label, Boolean(operation.events.length)) + 32,
-          height: detail ? detail.height : 68,
-          circleX: 12, circleY: detail ? 50 : 34, radius: 8,
+          width: detail ? detail.width : cardWidth(operation.label, Boolean(operation.events.length)) + 24,
+          height: (detail ? detail.height : cardHeight()) + 24,
+          circleX: 12, circleY: cardCenter() + 24, radius: 8, entryOffset: detail ? 24 : 0,
           enterAtTop: Boolean(detail),
           exitAtBottom: Boolean(detail),
           eventPortX: detail?.eventMap.has('cancelled')
@@ -7425,7 +7442,7 @@ module.exports = browser_default;
     }
     const mainRight = Math.max(...[...children.values()].map(node => node.x + node.width));
     const consultation = specificationById.get('consultation');
-    children.set('consultation', { id: 'consultation', x: mainRight + 40, y: 204,
+    children.set('consultation', { id: 'consultation', x: mainRight + 40, y: children.get('payment').y,
       width: consultation.width, height: consultation.height });
     const delivery = children.get('delivery'), consultationNode = children.get('consultation');
     const finish = specificationById.get('finish');
@@ -7445,7 +7462,7 @@ module.exports = browser_default;
       const from = { x: source.x + sourceAnchor,
         y: sourceSpec.exitAtBottom ? source.y + source.height : source.y + sourceSpec.circleY + sourceSpec.radius };
       const to = { x: target.x + targetSpec.circleX + targetOffset,
-        y: targetSpec.enterAtTop ? target.y : target.y + targetSpec.circleY - targetRadius };
+        y: targetSpec.enterAtTop ? target.y + (targetSpec.entryOffset || 0) : target.y + targetSpec.circleY - targetRadius };
       let routePoints;
       if (targetId === 'consultation') {
         const laneY = children.get('start').y + children.get('start').height + 20;
@@ -7475,6 +7492,31 @@ module.exports = browser_default;
       height: children.get('finish').y + finish.height + 12,
       children: [...children.values()], edges };
     return { result, inner, portsById, children };
+  }
+  function calculateRevealCamera(position, screen, safe, currentScale, isLarge, isExpanded) {
+    const headerY = 24;
+    const frameTop = 0;
+    const width = Math.max(100, safe.right - safe.left);
+    const height = Math.max(100, safe.bottom - safe.top);
+    const limits = [currentScale, 2, width / position.width,
+      height / (position.height + frameTop)];
+    if (screen.x < safe.right) limits.push((safe.right - screen.x) / (position.width - 24));
+    if (screen.x > safe.left) limits.push((screen.x - safe.left) / 24);
+    if (screen.y < safe.bottom) limits.push((safe.bottom - screen.y) / (position.height - headerY));
+    if (headerY + frameTop && screen.y > safe.top)
+      limits.push((screen.y - safe.top) / (headerY + frameTop));
+    const targetScale = Math.max(.01, Math.min(...limits.filter(value => value > 0)));
+    let targetX = screen.x - (position.x + 24) * targetScale;
+    let targetY = screen.y - (position.y + headerY) * targetScale;
+    const left = targetX + position.x * targetScale;
+    const right = targetX + (position.x + position.width) * targetScale;
+    const top = targetY + (position.y - frameTop) * targetScale;
+    const bottom = targetY + (position.y + position.height) * targetScale;
+    if (left < safe.left) targetX += safe.left - left;
+    else if (right > safe.right) targetX -= right - safe.right;
+    if (top < safe.top) targetY += safe.top - top;
+    else if (bottom > safe.bottom) targetY -= bottom - safe.bottom;
+    return { panX: targetX, panY: targetY, scale: targetScale };
   }
   function arrowIcon(open) {
     return open
@@ -7509,10 +7551,13 @@ module.exports = browser_default;
     const title = document.createElement('div');
     title.className = 'dynamic-card-title';
     title.textContent = label;
-    const metrics = document.createElement('div');
-    metrics.className = 'dynamic-card-metrics';
-    metrics.textContent = `${count}    ${secondary}`;
-    text.append(title, metrics);
+    text.appendChild(title);
+    if (metricsVisible) {
+      const metrics = document.createElement('div');
+      metrics.className = 'dynamic-card-metrics';
+      metrics.textContent = `${count}    ${secondary}`;
+      text.appendChild(metrics);
+    }
     card.appendChild(text);
     if (expandable && !isOpen) {
       const button = document.createElement('button');
@@ -7550,10 +7595,11 @@ module.exports = browser_default;
     for (const [sourceId, targetId] of operation.edges) {
       const source = detail.eventMap.get(sourceId), target = detail.eventMap.get(targetId);
       const sourceX = source.x + 12, targetX = target.x + 12;
-      const sourceY = source.y + 123, targetY = target.y + 113;
+      const sourceY = source.y + innerOffset() + cardCenter() + 5;
+      const targetY = target.y + innerOffset() + cardCenter() - 5;
       const index = outgoingIndex.get(sourceId) || 0;
       outgoingIndex.set(sourceId, index + 1);
-      const bendY = source.y + 84 + 68 + 20 + (routeMode === 'separate'
+      const bendY = source.y + innerOffset() + cardHeight() + 20 + (routeMode === 'separate'
         ? (index - (outgoingCount.get(sourceId) - 1) / 2) * 8 : 0);
       innerSvg.appendChild(createEdgePath(sourceX === targetX
         ? [{ x: sourceX, y: sourceY }, { x: targetX, y: targetY }]
@@ -7563,8 +7609,8 @@ module.exports = browser_default;
     const first = detail.eventMap.get(operation.entry);
     if (first) {
       const targetX = first.x + 12;
-      const targetY = first.y + 113;
-      const laneY = Math.min(79, targetY - 18);
+      const targetY = first.y + innerOffset() + cardCenter() - 5;
+      const laneY = Math.min(innerOffset() - 5, targetY - 18);
       innerSvg.appendChild(createEdgePath([
         { x: 12, y: 0 }, { x: 12, y: laneY },
         { x: targetX, y: laneY }, { x: targetX, y: targetY }
@@ -7577,7 +7623,7 @@ module.exports = browser_default;
     normalTerminals.forEach(event => {
       const position = detail.eventMap.get(event.id);
       const sourceX = position.x + 12;
-      const sourceY = position.y + 123;
+      const sourceY = position.y + innerOffset() + cardCenter() + 5;
       innerSvg.appendChild(createEdgePath([
         { x: sourceX, y: sourceY },
         { x: sourceX, y: outletY },
@@ -7591,13 +7637,13 @@ module.exports = browser_default;
       const cancelled = detail.eventMap.get('cancelled');
       const x = cancelled.x + 12;
       innerSvg.appendChild(createEdgePath([
-        { x, y: cancelled.y + 123 }, { x, y: detail.height }
+        { x, y: cancelled.y + innerOffset() + cardCenter() + 5 }, { x, y: detail.height }
       ], markerId, false));
     }
     group.appendChild(innerSvg);
     const header = makeCard(operation.label, operation.count, operation.secondary, false, true, operation.id);
     header.classList.add('expanded-header');
-    header.style.left = '32px';
+    header.style.left = '24px';
     header.style.top = '0px';
     group.appendChild(header);
     for (const event of operation.events) {
@@ -7605,9 +7651,9 @@ module.exports = browser_default;
       const eventNode = document.createElement('div');
       eventNode.className = 'inner-event-node';
       eventNode.style.left = `${position.x + 3}px`;
-      eventNode.style.top = `${position.y + 84}px`;
+      eventNode.style.top = `${position.y + innerOffset()}px`;
       eventNode.style.width = `${position.width}px`;
-      eventNode.style.height = '68px';
+      eventNode.style.height = `${cardHeight()}px`;
       const dot = makeEventDot();
       const eventCard = makeCard(event.label, event.count, event.secondary, false, false, '');
       eventCard.classList.add('event-card');
@@ -7625,10 +7671,10 @@ module.exports = browser_default;
       nodeElements.set(id, element);
     }
     element.style.left = `${position.x}px`;
-    const largeOpen = graphSize === 'large' && inner.has(id);
-    element.style.top = `${position.y + (largeOpen ? 18 : 0)}px`;
+    const operationNode = activeOperationById().has(id);
+    element.style.top = `${position.y + (operationNode ? 24 : 0)}px`;
     element.style.width = `${position.width}px`;
-    element.style.height = `${position.height - (largeOpen ? 18 : 0)}px`;
+    element.style.height = `${position.height - (operationNode ? 24 : 0)}px`;
     element.replaceChildren();
     if (activePathEventById().has(id)) {
       element.classList.remove('process-end', 'operation-open', 'operation-closed');
@@ -7638,7 +7684,7 @@ module.exports = browser_default;
       eventNode.style.left = '3px';
       eventNode.style.top = '0';
       eventNode.style.width = `${position.width - 3}px`;
-      eventNode.style.height = '68px';
+      eventNode.style.height = `${cardHeight()}px`;
       const eventCard = makeCard(event.label, event.count, event.secondary, false, false, '');
       eventCard.classList.add('event-card');
       eventNode.append(makeEventDot(), eventCard);
@@ -7679,7 +7725,69 @@ module.exports = browser_default;
     button.addEventListener('click', event => { event.stopPropagation(); toggleOperation(id); });
     element.appendChild(button);
   }
-  function renderEdges(layout) {
+  function sampleRoute(points, count) {
+    const distance = [0];
+    for (let index = 1; index < points.length; index++)
+      distance.push(distance.at(-1) + Math.hypot(points[index].x - points[index - 1].x,
+        points[index].y - points[index - 1].y));
+    const total = distance.at(-1);
+    return Array.from({ length: count }, (_, index) => {
+      if (!total) return { ...points[0] };
+      const target = total * index / (count - 1);
+      let segment = 1;
+      while (segment < distance.length - 1 && distance[segment] < target) segment++;
+      const length = distance[segment] - distance[segment - 1];
+      const amount = length ? (target - distance[segment - 1]) / length : 0;
+      return { x: points[segment - 1].x + (points[segment].x - points[segment - 1].x) * amount,
+        y: points[segment - 1].y + (points[segment].y - points[segment - 1].y) * amount };
+    });
+  }
+  function animateEdgeRoutes(entries) {
+    if (routeFrame) cancelAnimationFrame(routeFrame);
+    routeFrame = 0;
+    if (!entries.length || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      routeCurrentPoints.clear();
+      for (const entry of entries) {
+        if (entry.exit) entry.path.remove();
+        else { entry.path.setAttribute('d', elbowPath(entry.to)); entry.path.style.opacity = ''; }
+      }
+      return;
+    }
+    const startTime = performance.now();
+    function frame(time) {
+      const progress = clamp((time - startTime) / 470, 0, 1);
+      const eased = 1 - (1 - progress) ** 3;
+      for (const entry of entries) {
+        if (entry.exit) { entry.path.style.opacity = String(1 - eased); continue; }
+        if (entry.enter) {
+          entry.path.style.opacity = String(eased);
+          routeCurrentPoints.set(entry.id, entry.final);
+          continue;
+        }
+        const points = entry.from.map((point, index) => ({
+          x: point.x + (entry.to[index].x - point.x) * eased,
+          y: point.y + (entry.to[index].y - point.y) * eased
+        }));
+        entry.path.setAttribute('d', elbowPath(points));
+        routeCurrentPoints.set(entry.id, points);
+      }
+      if (progress < 1) routeFrame = requestAnimationFrame(frame);
+      else {
+        routeFrame = 0;
+        routeCurrentPoints.clear();
+        for (const entry of entries) {
+          if (entry.exit) entry.path.remove();
+          else { entry.path.setAttribute('d', elbowPath(entry.final)); entry.path.style.opacity = ''; }
+        }
+      }
+    }
+    routeFrame = requestAnimationFrame(frame);
+  }
+  function renderEdges(layout, previousLayout = null) {
+    const currentPoints = new Map(routeCurrentPoints);
+    if (routeFrame) cancelAnimationFrame(routeFrame);
+    routeFrame = 0;
+    routeCurrentPoints.clear();
     edgeLayer.replaceChildren();
     edgeLayer.setAttribute('viewBox', `0 0 ${layout.result.width} ${layout.result.height}`);
     edgeLayer.setAttribute('width', layout.result.width);
@@ -7689,18 +7797,41 @@ module.exports = browser_default;
       const node = layout.children.get(id);
       const background = document.createElementNS(svgNS, 'rect');
       background.setAttribute('x', node.x);
-      background.setAttribute('y', graphSize === 'large' ? node.y : node.y - 17.5);
+      background.setAttribute('y', node.y);
       background.setAttribute('width', node.width);
-      background.setAttribute('height', graphSize === 'large' ? node.height : node.height + 17.5);
+      background.setAttribute('height', node.height);
       background.setAttribute('rx', '4');
       background.setAttribute('fill', '#ecf7ff');
       background.setAttribute('stroke', '#a4afc0');
       background.setAttribute('stroke-width', '1');
       edgeLayer.appendChild(background);
     }
+    const previousEdges = new Map((previousLayout?.result.edges || []).map(edge => [edge.id, edge]));
+    const animationEntries = [];
     for (const edge of layout.result.edges) {
-      edgeLayer.appendChild(createEdgePath(pointsForEdge(edge, layout.children, layout.portsById), 'dynamic-arrow', !layout.inner.has(edge.targetNode)));
+      const final = pointsForEdge(edge, layout.children, layout.portsById);
+      const old = previousEdges.get(edge.id);
+      const initial = old ? currentPoints.get(edge.id) ||
+        pointsForEdge(old, previousLayout.children, previousLayout.portsById) : final;
+      const path = createEdgePath(initial, 'dynamic-arrow', !layout.inner.has(edge.targetNode));
+      edgeLayer.appendChild(path);
+      if (previousLayout) {
+        if (old) {
+          const count = Math.max(initial.length, final.length, 12);
+          animationEntries.push({ id: edge.id, path, from: sampleRoute(initial, count),
+            to: sampleRoute(final, count), final });
+        } else { path.style.opacity = '0'; animationEntries.push({ id: edge.id, path, enter: true, to: final, final }); }
+      }
+      previousEdges.delete(edge.id);
     }
+    if (previousLayout) for (const old of previousEdges.values()) {
+      const oldPoints = currentPoints.get(old.id) ||
+        pointsForEdge(old, previousLayout.children, previousLayout.portsById);
+      const path = createEdgePath(oldPoints, 'dynamic-arrow', !previousLayout.inner.has(old.targetNode));
+      edgeLayer.appendChild(path);
+      animationEntries.push({ path, exit: true });
+    }
+    if (previousLayout) animateEdgeRoutes(animationEntries);
   }
   function paint() {
     world.style.transform = `translate(${panX}px,${panY}px) scale(${scale})`;
@@ -7730,23 +7861,13 @@ module.exports = browser_default;
       right: Math.min(viewport.clientWidth - 24, panelRect.left - viewportRect.left - 16),
       bottom: viewport.clientHeight - 52
     };
-    const availableWidth = Math.max(100, safe.right - safe.left);
-    const availableHeight = Math.max(100, safe.bottom - safe.top);
-    const frameTop = graphSize === 'large' ? 0 : expanded.has(position.id) ? 17.5 : 0;
-    const targetScale = clamp(Math.min(scale, availableWidth / position.width, availableHeight / (position.height + frameTop)), .25, 2);
-    let targetX = formerScreen ? formerScreen.x - (position.x + 32) * targetScale : panX;
-    let targetY = formerScreen ? formerScreen.y - (position.y + (graphSize === 'large' && expanded.has(position.id) ? 18 : 0)) * targetScale : panY;
-    const left = targetX + position.x * targetScale;
-    const right = targetX + (position.x + position.width) * targetScale;
-    const top = targetY + (position.y - frameTop) * targetScale;
-    const bottom = targetY + (position.y + position.height) * targetScale;
-    if (left < safe.left) targetX += safe.left - left;
-    else if (right > safe.right) targetX -= right - safe.right;
-    if (top < safe.top) targetY += safe.top - top;
-    else if (bottom > safe.bottom) targetY -= bottom - safe.bottom;
-    animateCamera(targetX, targetY, targetScale);
+    const screen = formerScreen || { x: panX + (position.x + 24) * scale,
+      y: panY + (position.y + 24) * scale };
+    const camera = calculateRevealCamera(position, screen, safe, scale,
+      graphSize === 'large', expanded.has(position.id));
+    animateCamera(camera.panX, camera.panY, camera.scale);
   }
-  function fitEventsView(layout) {
+  function fitEventsView(layout, immediate = false) {
     const viewportRect = viewport.getBoundingClientRect(), panelRect = panel.getBoundingClientRect();
     const left = 24, top = 86;
     const right = Math.min(viewport.clientWidth - 24, panelRect.left - viewportRect.left - 16);
@@ -7754,17 +7875,24 @@ module.exports = browser_default;
     const availableWidth = Math.max(100, right - left);
     const availableHeight = Math.max(100, bottom - top);
     const targetScale = Math.min(2, availableWidth / layout.result.width, availableHeight / layout.result.height);
-    animateCamera(
-      left + (availableWidth - layout.result.width * targetScale) / 2,
-      top + (availableHeight - layout.result.height * targetScale) / 2,
-      targetScale
-    );
+    const targetX = left + (availableWidth - layout.result.width * targetScale) / 2;
+    const targetY = top + (availableHeight - layout.result.height * targetScale) / 2;
+    if (immediate) {
+      stopCamera(); panX = targetX; panY = targetY; scale = targetScale; paint();
+    } else animateCamera(targetX, targetY, targetScale);
   }
   async function updateGraph(focusId = null, formerScreen = null, cameraAction = null) {
     const currentRevision = ++revision;
     try {
       const layout = await calculateLayout();
       if (currentRevision !== revision) return;
+      layout.viewKey = cameraKey();
+      layout.expandedSignature = [...expanded].sort().join(',');
+      const previousLayout = layoutResult;
+      const animateLayout = previousLayout?.viewKey === layout.viewKey &&
+        (previousLayout.expandedSignature !== layout.expandedSignature ||
+          previousLayout.metricsVisible !== metricsVisible);
+      layout.metricsVisible = metricsVisible;
       layoutResult = layout;
       world.style.width = `${layout.result.width}px`;
       world.style.height = `${layout.result.height}px`;
@@ -7772,11 +7900,12 @@ module.exports = browser_default;
       for (const [id, element] of nodeElements) {
         if (!layout.children.has(id)) { element.remove(); nodeElements.delete(id); }
       }
-      renderEdges(layout);
+      renderEdges(layout, animateLayout ? previousLayout : null);
       stateButton.textContent = expanded.size ? 'Свернуть все ▾' : graphSize === 'large' ? 'Раскрыть процесс ▾' : 'Раскрыть заказ ▾';
       stateButton.style.display = graphView === 'events' ? 'none' : '';
       stateButton.previousElementSibling.style.display = graphView === 'events' ? 'none' : '';
-      if (cameraAction === 'fit-events') fitEventsView(layout);
+      if (cameraAction === 'fit-initial') fitEventsView(layout, true);
+      else if (cameraAction === 'fit-events') fitEventsView(layout);
       else if (cameraAction) animateCamera(cameraAction.panX, cameraAction.panY, cameraAction.scale);
       else if (focusId && layout.children.has(focusId)) reveal(layout.children.get(focusId), formerScreen);
       else paint();
@@ -7787,14 +7916,14 @@ module.exports = browser_default;
   }
   function toggleOperation(id) {
     const current = layoutResult?.children.get(id);
-    const formerScreen = current ? { x: panX + (current.x + 32) * scale,
-      y: panY + (current.y + (graphSize === 'large' && expanded.has(id) ? 18 : 0)) * scale } : null;
+    const formerScreen = current ? { x: panX + (current.x + 24) * scale,
+      y: panY + (current.y + 24) * scale } : null;
     if (expanded.has(id)) expanded.delete(id); else expanded.add(id);
     updateGraph(id, formerScreen);
   }
   function zoomAt(factor, x, y) {
     stopCamera();
-    const next = clamp(scale * factor, .05, 2.2), ratio = next / scale;
+    const next = clamp(scale * factor, .01, 2.2), ratio = next / scale;
     panX = x - (x - panX) * ratio; panY = y - (y - panY) * ratio; scale = next; paint();
   }
   viewport.addEventListener('pointerdown', event => {
@@ -7841,6 +7970,15 @@ module.exports = browser_default;
       option.setAttribute('aria-pressed', String(option === button)));
     updateGraph(null, null, viewCameras.get(cameraKey()) || 'fit-events');
   }));
+  document.querySelectorAll('[data-metrics]').forEach(button => button.addEventListener('click', () => {
+    const nextVisible = button.dataset.metrics === 'on';
+    if (metricsVisible === nextVisible) return;
+    metricsVisible = nextVisible;
+    document.querySelector('.app').classList.toggle('metrics-hidden', !metricsVisible);
+    document.querySelectorAll('[data-metrics]').forEach(option =>
+      option.setAttribute('aria-pressed', String(option === button)));
+    updateGraph(null, null, 'fit-events');
+  }));
   document.addEventListener('keydown', event => {
     if (event.key === '+' || event.key === '=') zoomAt(1.2, viewport.clientWidth / 2, viewport.clientHeight / 2);
     if (event.key === '-') zoomAt(1 / 1.2, viewport.clientWidth / 2, viewport.clientHeight / 2);
@@ -7871,7 +8009,7 @@ module.exports = browser_default;
   document.getElementById('selectAll').onclick = () => list.querySelectorAll('.path-row').forEach(row => row.classList.add('selected'));
   document.getElementById('clearAll').onclick = () => list.querySelectorAll('.path-row').forEach(row => row.classList.remove('selected'));
   document.getElementById('applyFilter').onclick = () => { document.getElementById('applyFilter').textContent = 'Применено'; };
-  updateGraph();
+  updateGraph(null, null, 'fit-initial');
 })();
 
   </script>
