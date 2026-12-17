@@ -16,7 +16,7 @@
     .mode-switch button{height:25px;padding:0 11px;border:0;border-radius:4px;background:transparent;color:#c7cdd7;font-size:11px}
     .mode-switch button[aria-pressed="true"]{background:#e8edf5;color:#202632}
     .mode-switch button:hover:not([aria-pressed="true"]){background:#343e4e;color:#fff}
-    .mode-select{height:30px;min-width:185px;padding:0 10px;border:1px solid #48505f;border-radius:6px;background:#151b25;color:#f1f3f6;color-scheme:dark;font:inherit;cursor:pointer}
+    .mode-select{height:30px;min-width:246px;padding:0 10px;border:1px solid #48505f;border-radius:6px;background:#151b25;color:#f1f3f6;color-scheme:dark;font:inherit;cursor:pointer}
     .mode-select:focus-visible{outline:2px solid #90b8ff;outline-offset:2px}
     .topbar{display:flex;align-items:center;gap:12px;padding:0 31px;border-bottom:1px solid #e8e9eb;white-space:nowrap;color:#81858c}
     .dashboard-name{font-size:16px;font-weight:700;color:#26272b;margin-right:2px}
@@ -94,7 +94,7 @@
 </head>
 <body>
   <div class="app">
-    <div class="prototype-mode-bar" aria-label="Режим отображения прототипа"><strong>Размер графа</strong><div class="mode-switch" role="group" aria-label="Размер графа"><button type="button" data-graph-size="small" aria-pressed="true">Маленький граф</button><button type="button" data-graph-size="large" aria-pressed="false">Большой граф</button></div><label for="graphVariant"><strong>Вариант графа</strong></label><select class="mode-select" id="graphVariant" data-route-mode aria-label="Вариант графа"><option value="reference">Серый вариант</option><option value="separate">Раздельные стрелки</option><option value="blue">Голубой вариант</option></select><strong>Метрики</strong><div class="mode-switch" role="group" aria-label="Отображение метрик"><button type="button" data-metrics="on" aria-pressed="true">Включены</button><button type="button" data-metrics="off" aria-pressed="false">Выключены</button></div></div>
+    <div class="prototype-mode-bar" aria-label="Режим отображения прототипа"><strong>Размер графа</strong><div class="mode-switch" role="group" aria-label="Размер графа"><button type="button" data-graph-size="small" aria-pressed="true">Маленький граф</button><button type="button" data-graph-size="large" aria-pressed="false">Большой граф</button></div><label for="graphVariant"><strong>Вариант графа</strong></label><select class="mode-select" id="graphVariant" data-route-mode aria-label="Вариант графа"><option value="reference">Серый вариант</option><option value="separate">Раздельные стрелки</option><option value="blue">Голубой вариант</option><option value="accent">Группировка · акцентная линия</option><option value="dashed">Группировка · пунктирная рамка</option></select><strong>Метрики</strong><div class="mode-switch" role="group" aria-label="Отображение метрик"><button type="button" data-metrics="on" aria-pressed="true">Включены</button><button type="button" data-metrics="off" aria-pressed="false">Выключены</button></div></div>
     <header class="topbar">
       <span class="dashboard-name">Мультипроцессный граф тест</span>
       <button class="top-icon star" aria-label="В избранное">★</button>
@@ -181,7 +181,11 @@
 .inner-event-node>.event-card{left:21px;top:0}
 .blue-variant .operation-open .expanded-header .dynamic-card-title{color:#315b80}
 .blue-variant .operation-open .event-card{background:#fff;border-color:#d7e5f1;border-radius:8px;box-shadow:0 2px 6px rgba(45,91,135,.06)}
-.blue-variant .operation-open:after{display:none}
+.blue-variant .operation-open:after,.accent-group-variant .operation-open:after,.dashed-group-variant .operation-open:after{display:none}
+.accent-group-variant .operation-open .expanded-header .dynamic-card-title{color:#315b80;font-weight:600}
+.accent-group-variant .operation-open .event-card{background:#fff;border-color:#dbe5ef;border-radius:8px;box-shadow:0 2px 6px rgba(37,56,85,.045)}
+.dashed-group-variant .operation-open .expanded-header .dynamic-card-title{color:#36445a;font-weight:600}
+.dashed-group-variant .operation-open .event-card{background:#fff;border-color:#dce2e9;border-radius:8px;box-shadow:none}
 
   </style>
   <script>
@@ -7795,18 +7799,33 @@ module.exports = browser_default;
     edgeLayer.setAttribute('width', layout.result.width);
     edgeLayer.setAttribute('height', layout.result.height);
     addArrowMarker(edgeLayer, 'dynamic-arrow');
-    if (routeMode === 'blue') for (const [id] of layout.inner) {
+    const groupAppearance = {
+      blue: { fill: '#f1f8fe', stroke: '#b6d2e8', radius: 8 },
+      accent: { fill: '#f7fbff', stroke: '#d0e3f7', radius: 12 },
+      dashed: { fill: '#fbfcfe', stroke: '#aab9cc', radius: 12, dash: '5 5' }
+    }[routeMode];
+    if (groupAppearance) for (const [id] of layout.inner) {
       const node = layout.children.get(id);
       const background = document.createElementNS(svgNS, 'rect');
       background.setAttribute('x', node.x);
       background.setAttribute('y', node.y);
       background.setAttribute('width', node.width);
       background.setAttribute('height', node.height);
-      background.setAttribute('rx', '8');
-      background.setAttribute('fill', '#f1f8fe');
-      background.setAttribute('stroke', '#b6d2e8');
+      background.setAttribute('rx', groupAppearance.radius);
+      background.setAttribute('fill', groupAppearance.fill);
+      background.setAttribute('stroke', groupAppearance.stroke);
       background.setAttribute('stroke-width', '1');
+      if (groupAppearance.dash) background.setAttribute('stroke-dasharray', groupAppearance.dash);
       edgeLayer.appendChild(background);
+      if (routeMode === 'accent') {
+        const accent = document.createElementNS(svgNS, 'path');
+        accent.setAttribute('d', `M ${node.x + 1.5} ${node.y + 13} V ${node.y + node.height - 13}`);
+        accent.setAttribute('fill', 'none');
+        accent.setAttribute('stroke', '#5485d2');
+        accent.setAttribute('stroke-width', '3');
+        accent.setAttribute('stroke-linecap', 'round');
+        edgeLayer.appendChild(accent);
+      }
     }
     const previousEdges = new Map((previousLayout?.result.edges || []).map(edge => [edge.id, edge]));
     const animationEntries = [];
@@ -7958,7 +7977,10 @@ module.exports = browser_default;
   document.querySelector('[data-route-mode]').addEventListener('change', event => {
     if (routeMode === event.target.value) return;
     routeMode = event.target.value;
-    document.querySelector('.app').classList.toggle('blue-variant', routeMode === 'blue');
+    const app = document.querySelector('.app');
+    app.classList.toggle('blue-variant', routeMode === 'blue');
+    app.classList.toggle('accent-group-variant', routeMode === 'accent');
+    app.classList.toggle('dashed-group-variant', routeMode === 'dashed');
     updateGraph();
   });
   document.querySelectorAll('[data-graph-size]').forEach(button => button.addEventListener('click', () => {
