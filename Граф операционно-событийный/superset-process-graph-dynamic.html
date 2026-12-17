@@ -16,6 +16,8 @@
     .mode-switch button{height:25px;padding:0 11px;border:0;border-radius:4px;background:transparent;color:#c7cdd7;font-size:11px}
     .mode-switch button[aria-pressed="true"]{background:#e8edf5;color:#202632}
     .mode-switch button:hover:not([aria-pressed="true"]){background:#343e4e;color:#fff}
+    .mode-select{height:30px;min-width:185px;padding:0 10px;border:1px solid #48505f;border-radius:6px;background:#151b25;color:#f1f3f6;color-scheme:dark;font:inherit;cursor:pointer}
+    .mode-select:focus-visible{outline:2px solid #90b8ff;outline-offset:2px}
     .topbar{display:flex;align-items:center;gap:12px;padding:0 31px;border-bottom:1px solid #e8e9eb;white-space:nowrap;color:#81858c}
     .dashboard-name{font-size:16px;font-weight:700;color:#26272b;margin-right:2px}
     .top-icon{border:0;background:transparent;color:#9da1a7;padding:2px;font-size:17px;line-height:1}
@@ -92,7 +94,7 @@
 </head>
 <body>
   <div class="app">
-    <div class="prototype-mode-bar" aria-label="Режим отображения прототипа"><strong>Размер графа</strong><div class="mode-switch" role="group" aria-label="Размер графа"><button type="button" data-graph-size="small" aria-pressed="true">Маленький граф</button><button type="button" data-graph-size="large" aria-pressed="false">Большой граф</button></div><strong>Вариант графа</strong><div class="mode-switch" role="group" aria-label="Варианты отображения графа"><button type="button" data-route-mode="reference" aria-pressed="true">Серый вариант</button><button type="button" data-route-mode="separate" aria-pressed="false">Раздельные стрелки</button><button type="button" data-route-mode="blue" aria-pressed="false">Голубой вариант</button></div><strong>Метрики</strong><div class="mode-switch" role="group" aria-label="Отображение метрик"><button type="button" data-metrics="on" aria-pressed="true">Включены</button><button type="button" data-metrics="off" aria-pressed="false">Выключены</button></div></div>
+    <div class="prototype-mode-bar" aria-label="Режим отображения прототипа"><strong>Размер графа</strong><div class="mode-switch" role="group" aria-label="Размер графа"><button type="button" data-graph-size="small" aria-pressed="true">Маленький граф</button><button type="button" data-graph-size="large" aria-pressed="false">Большой граф</button></div><label for="graphVariant"><strong>Вариант графа</strong></label><select class="mode-select" id="graphVariant" data-route-mode aria-label="Вариант графа"><option value="reference">Серый вариант</option><option value="separate">Раздельные стрелки</option><option value="blue">Голубой вариант</option></select><strong>Метрики</strong><div class="mode-switch" role="group" aria-label="Отображение метрик"><button type="button" data-metrics="on" aria-pressed="true">Включены</button><button type="button" data-metrics="off" aria-pressed="false">Выключены</button></div></div>
     <header class="topbar">
       <span class="dashboard-name">Мультипроцессный граф тест</span>
       <button class="top-icon star" aria-label="В избранное">★</button>
@@ -167,18 +169,18 @@
 .dynamic-operation-button:focus-visible{outline:2px solid #5485d2;outline-offset:2px}
 .dynamic-operation-button svg{width:17px;height:17px}
 .operation-open{border:0;background:transparent;isolation:isolate}
-.operation-open:after{content:"";position:absolute;box-sizing:border-box;left:0;right:0;top:-24px;bottom:0;border:2px solid #d9d9d9;border-radius:12px;pointer-events:none;z-index:-1}
+.operation-open:after{content:"";position:absolute;box-sizing:border-box;left:0;right:0;top:-24px;bottom:0;border:1px solid #cbd5e1;border-radius:8px;box-shadow:0 3px 14px rgba(37,56,85,.05);pointer-events:none;z-index:-1}
 .operation-open>.expanded-header{top:0}
+.operation-open .expanded-header .dynamic-card-title{font-weight:500}
+.operation-open .event-card{border-radius:8px}
 .operation-open>.close-operation{position:absolute;right:12px;top:-12px}
 .inner-edges{z-index:0}
 .inner-event-node{position:absolute;box-sizing:border-box;pointer-events:none}
 .event-dot{position:absolute;display:block;width:10px;height:10px;left:4px;top:29px;overflow:visible;z-index:3}
 .event-dot path{fill:#5485d2}
 .inner-event-node>.event-card{left:21px;top:0}
-.blue-variant .dynamic-card,.blue-variant .dynamic-operation-button{border-radius:4px}
-.blue-variant .operation-closed>.dynamic-card{background:#fff}
-.blue-variant .dynamic-card.open-header{background:transparent}
-.blue-variant .inner-event-node>.event-card{background:#fff}
+.blue-variant .operation-open .expanded-header .dynamic-card-title{color:#315b80}
+.blue-variant .operation-open .event-card{background:#fff;border-color:#d7e5f1;border-radius:8px;box-shadow:0 2px 6px rgba(45,91,135,.06)}
 .blue-variant .operation-open:after{display:none}
 
   </style>
@@ -7800,9 +7802,9 @@ module.exports = browser_default;
       background.setAttribute('y', node.y);
       background.setAttribute('width', node.width);
       background.setAttribute('height', node.height);
-      background.setAttribute('rx', '4');
-      background.setAttribute('fill', '#ecf7ff');
-      background.setAttribute('stroke', '#a4afc0');
+      background.setAttribute('rx', '8');
+      background.setAttribute('fill', '#f1f8fe');
+      background.setAttribute('stroke', '#b6d2e8');
       background.setAttribute('stroke-width', '1');
       edgeLayer.appendChild(background);
     }
@@ -7953,13 +7955,12 @@ module.exports = browser_default;
     if (expanded.size) expanded.clear(); else expanded.add(graphSize === 'large' ? 'intake' : 'order');
     updateGraph();
   };
-  document.querySelectorAll('[data-route-mode]').forEach(button => button.addEventListener('click', () => {
-    if (routeMode === button.dataset.routeMode) return;
-    routeMode = button.dataset.routeMode;
+  document.querySelector('[data-route-mode]').addEventListener('change', event => {
+    if (routeMode === event.target.value) return;
+    routeMode = event.target.value;
     document.querySelector('.app').classList.toggle('blue-variant', routeMode === 'blue');
-    document.querySelectorAll('[data-route-mode]').forEach(option => option.setAttribute('aria-pressed', String(option === button)));
     updateGraph();
-  }));
+  });
   document.querySelectorAll('[data-graph-size]').forEach(button => button.addEventListener('click', () => {
     if (graphSize === button.dataset.graphSize) return;
     viewCameras.set(cameraKey(), { scale, panX, panY });
